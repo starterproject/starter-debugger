@@ -1,0 +1,110 @@
+STARTER Debugger
+================
+
+1. OVERVIEW
+===========
+
+starter-debugger is an interactive CLI debugger for starter-core. It
+attaches to the remote debug server (`org.starter.Core.Debug`) that
+starter-core exposes by default (omit with `--disable-debug-server` when
+building core).
+
+The package ships the CLI, a commented example script, unit tests against
+an in-process mock of the debug interface, and the Texinfo manual.
+
+For more detail, see the technical manual in the `doc` directory
+(sources: starter-debugger.texi). Rebuild Info with: make -C doc
+
+2. PREREQUISITES
+================
+
+* GLib / GObject / GIO (libglib2.0-dev), GLib >= 2.44
+* GNU Readline (libreadline-dev)
+* GNU gettext (gettext)
+* Autotools (autoconf, automake, libtool, pkg-config)
+* flex and bison (or byacc/yacc) — required for the command lexer/parser
+* Texinfo (makeinfo) — required by configure; also used to build the manual
+* For `make pdf`: TeX Live (`texlive-base`; add `texlive-fonts-recommended`
+  if you need Euro/extra fonts)
+
+On Debian/Ubuntu (example):
+
+    sudo apt install build-essential autoconf automake libtool pkg-config \
+      flex bison libglib2.0-dev libreadline-dev gettext texinfo
+
+3. BUILDING FROM SOURCE
+=======================
+
+From a release tarball, configure and build directly. To regenerate the
+Autotools build files when needed:
+
+    $ autoreconf -i          # optional: regenerate Autotools files
+    $ ./configure
+    $ make
+    $ make check             # optional: unit tests (mock debug server)
+    $ sudo make install
+
+Do not use a project-specific autogen script; autoreconf picks the host
+autoconf/automake/libtool versions correctly. `./autogen.sh` remains as a
+thin wrapper for convenience.
+
+Documentation (Info):
+
+    $ make -C doc
+
+Message catalogs live in po/ (GNU gettext). Help text and UI messages
+follow LANG/LC_MESSAGES; REPL command keywords stay English.
+
+4. USAGE
+========
+
+Start starter-core with the debug server enabled, then:
+
+    $ starter-debugger
+    $ starter-debugger --core=127.0.0.1:17373
+    $ starter-debugger --auth-token=SECRET
+    $ starter-debugger examples/session.stdbg
+
+Default attach address is 127.0.0.1:17373. When starter-core has
+`debug-auth-token` set, pass the same value with `--auth-token`.
+
+At the `(starter)` prompt:
+
+    help
+    status
+    info peers | info io [FILTER] | info vars [FILTER]
+    info break | info watch
+    monitor [all|on|off]
+    monitor inputs|outputs|io|stats|vars|peers|stopped|rules|triggers|engine [on|off]
+    break ID | watch ID
+    delete break HANDLE | delete watch HANDLE
+    continue
+    set input ID = VALUE | set output ID = VALUE
+    source examples/session.stdbg
+    quit
+
+Breakpoints pause before rule apply for an id; watchpoints pause on value
+change. Use `continue` after a `Stopped` event.
+
+Command history is stored in ~/.starter-debugger_history.
+
+See also: `info starter-debugger` after install / `make -C doc`.
+
+5. CHANGE HISTORY
+=================
+
+User-visible changes are summarized in the NEWS file. The ChangeLog
+file records a chronological list of significant changes.
+
+6. LICENSE
+==========
+
+GNU General Public License version 3 or later. See the COPYING file.
+Documentation under the GNU Free Documentation License (see doc/).
+
+7. AUTHORS
+==========
+
+See the AUTHORS file for a complete list of contributors.
+Bug reports: brncrs@gmail.com
+Homepage: https://starter-project.org

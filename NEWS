@@ -1,0 +1,10 @@
+STARTER Debugger NEWS — User visible changes
+
+* Version 0.1.0 (2026-11-15) [Christian Brunello]
+
+- First release of starter-debugger: interactive CLI for the
+  starter-core remote debug interface (readline, GDBus, flex/bison
+  command language).
+- GNU gettext with Italian catalog; REPL command keywords stay English.
+- Autotools package: dist-xz, Texinfo manual (GPL/FDL).
+

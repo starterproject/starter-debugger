@@ -1,0 +1,47 @@
+# Example session against starter-core time-example + beep-example.
+# Prerequisites (separate terminals):
+#   starter-core -R /tmp/beep-time.conf
+#   ./examples/time-example
+#   ./examples/beep-example
+# rules (beep-time.conf):
+#   beep:status {
+#       SET TRUE WHEN time:hour == 7 && time:minute == 0;
+#       SET FALSE WHEN TRUE;
+#   }
+#
+# Interactive use is recommended for continue after Stopped.
+# Non-interactive: starter-debugger examples/session.stdbg
+
+help
+status
+info peers
+info io time
+info io beep
+
+# Live signals: clock ticks, rule apply, and pause events.
+monitor off
+monitor inputs
+monitor outputs
+monitor rules
+monitor stopped
+
+watch time:second
+break beep:status
+info watch
+info break
+
+# Force beep (will Stop on the beep:status breakpoint).
+# Uncomment when running interactively so you can continue:
+# set output beep:status = 1
+# continue
+# set output beep:status = 0
+# continue
+
+# Optional: local wall-clock on the time peer.
+# set output time:local = 1
+# continue
+
+# delete watch 1
+# delete break 2
+# monitor off
+status

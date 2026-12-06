@@ -1,0 +1,438 @@
+\input texinfo   @c -*-texinfo-*-
+@setfilename starter-debugger.info
+@settitle Starter Debugger Documentation
+@include version.texi
+
+@paragraphindent 0
+
+@copying
+Copyright @copyright{} 2026 Christian Brunello.
+
+Permission is granted to copy, distribute and/or modify this document
+under the terms of the GNU Free Documentation License, Version 1.3
+or any later version published by the Free Software Foundation;
+with no Invariant Sections, no Front-Cover Texts, and no Back-Cover Texts.
+A copy of the license is included in the section entitled ``GNU Free
+Documentation License''.
+@end copying
+
+@dircategory Software development
+@direntry
+* starter-debugger: (starter-debugger).  Interactive CLI for starter-core debug server.
+@end direntry
+
+@titlepage
+@title STARTER Debugger
+@subtitle Interactive CLI for the starter-core debug server
+@author Christian Brunello
+@page
+@vskip 0pt plus 1filll
+@insertcopying
+@end titlepage
+
+@insertcopying
+
+@ifnottex
+@node Top
+@top STARTER Debugger
+@insertcopying
+@end ifnottex
+
+@contents
+
+@menu
+* Introduction::
+* Building and Running::
+* Command Reference::
+* Debug Protocol Notes::
+* Example Session::
+* GNU Free Documentation License::
+* GNU General Public License::
+@end menu
+
+@node Introduction
+@chapter Introduction
+
+When I started writing the first @acronym{STARTER} rules, I could never
+quite tell what state the system was in.
+
+I built Grafana dashboards and had a full view of the history of any
+input or output---but when something changed, I never knew for sure
+whether the behaviour was correct or whether something was wrong.
+Sometimes a service had crashed.  Sometimes a sensor simply stopped
+answering.  Every time I had to sit down at the PC, check that the
+services were up, that the Core was responding, and dig through the
+database to see when a particular input or output had last moved.
+
+That was manageable at the beginning.  The more services I added, the
+less I could keep the plant in my head.  So I decided to build something
+that would let me attach on the fly, ask for the current state, force
+I/O values, and watch the rules as they fire.  That is where
+@command{starter-debugger} came from.
+
+It is an interactive command-line client for the remote debug interface
+of @command{starter-core} (@code{org.starter.Core.Debug} over GDBus/TCP).
+You can inspect peers, I/O, and variables; monitor live signals; set
+breakpoints and watchpoints; and poke inputs or outputs while rules
+run.  It does not replace plant logging or dashboards: those still own
+history.  The debugger is for @emph{now}---live inspection and
+controlled pauses around rule apply on the Core.
+
+@command{starter-debugger} is distributed under the @acronym{GPL} version
+3 or later (@pxref{GNU General Public License}).  This manual is under the
+@acronym{FDL} (@pxref{GNU Free Documentation License}).
+
+@node Building and Running
+@chapter Building and Running
+
+@section Prerequisites
+
+@itemize
+@item GLib / GObject / GIO (@code{libglib2.0-dev}), GLib @math{\ge} 2.44
+@item GNU Readline (@code{libreadline-dev})
+@item GNU gettext runtime and tools (@code{gettext})
+@item flex and bison (or yacc)
+@item Autotools (@code{autoconf}, @code{automake}, @code{libtool},
+@code{pkg-config})
+@item Texinfo (@code{makeinfo}) --- required by @command{configure}
+@item For @code{make pdf}: TeX Live (@code{texlive-base}; add
+@code{texlive-fonts-recommended} if you need Euro/extra fonts)
+@end itemize
+
+@section Build
+
+If the tree does not yet include a ready @command{configure}, generate
+the build system first, then configure and build:
+
+@example
+$ autoreconf -i
+$ ./configure
+$ make
+$ make check
+$ sudo make install
+@end example
+
+A release tarball already includes @command{configure}; you can skip
+@command{autoreconf -i} and start at @command{./configure}.
+
+Rebuild this manual with @code{make -C doc} (Info) or
+@code{make -C doc pdf}.
+
+@section Command line
+
+@example
+$ starter-debugger
+$ starter-debugger --core=127.0.0.1:17373
+$ starter-debugger --auth-token=SECRET
+$ starter-debugger examples/session.stdbg
+$ starter-debugger --version
+@end example
+
+@table @code
+@item --core=@var{HOST:PORT}
+Address of the core debug server.  Default:
+@code{127.0.0.1:17373}.
+@item --auth-token=@var{TOKEN}
+Shared secret for @code{Authenticate}.  Must match starter-core
+@code{debug-auth-token} when that is set.  Omit or leave empty for
+anonymous attach.
+@item --version
+Print package name and version, then exit.
+@item @var{SCRIPT}
+Optional path to a @file{.stdbg} command script (same language as the
+REPL).  When given, the script runs and the process exits.
+@end table
+
+Non-interactive stdin (pipes) is supported: lines are executed while the
+GLib main loop still dispatches D-Bus signals.
+
+Command history for interactive sessions is stored in
+@file{~/.starter-debugger_history}.
+
+@node Command Reference
+@chapter Command Reference
+
+At the @code{(starter)} prompt:
+
+@table @code
+@item help
+@itemx h
+Show a short command summary.
+@item status
+Call @code{GetStatus} and print key fields (API version, peer/I/O
+counts, pause state, task pool counters when present).
+@item info peers
+Refresh via @code{ListPeers}, then print.
+@item info io [@var{FILTER}]
+Refresh via @code{ListInputs}/@code{ListOutputs} (falls back to signal
+shadow on older cores), then print.  Optional substring filter on id.
+@item info vars [@var{FILTER}]
+Print variables shadowed from @code{VarChanged} since attach.
+@item info break
+@itemx info watch
+List breakpoints or watchpoints.
+@item monitor [@code{all}|@code{on}|@code{off}]
+Enable or disable live printing for all monitor channels.
+@item monitor @var{CHANNEL} [@code{on}|@code{off}]
+Toggle one channel.  Channels:
+@code{inputs}, @code{outputs}, @code{io}, @code{stats}, @code{vars},
+@code{peers}, @code{stopped}, @code{rules}, @code{triggers},
+@code{engine} (rules+triggers).  Shadow tables update even when a
+channel is off.
+@item break @var{ID}
+@itemx b @var{ID}
+Breakpoint: pause before rule apply for identifier @var{ID}.
+@item watch @var{ID}
+@itemx w @var{ID}
+Watchpoint: pause when the value of @var{ID} changes.
+@item delete break @var{HANDLE}
+@itemx delete watch @var{HANDLE}
+Remove a breakpoint or watchpoint by handle.
+@item continue
+@itemx c
+Resume after a @code{Stopped} event.
+@item set input @var{ID} = @var{VALUE}
+@itemx set output @var{ID} = @var{VALUE}
+Poke via @code{SetInput} / @code{SetOutput}.
+@item source @var{FILE}
+Run commands from @var{FILE} (nested @code{source} is supported with a
+depth limit).
+@item quit
+@itemx exit
+@itemx q
+Leave the debugger.
+@end table
+
+Lines that start with @code{#} are comments.  Empty lines are ignored.
+
+@node Debug Protocol Notes
+@chapter Debug Protocol Notes
+
+Wire contract: @file{data/dbus/org.starter.Core.Debug.xml} (kept in sync
+with the sibling @command{starter-core} tree; @code{make check} diffs
+them when both checkouts sit side by side).
+
+@itemize
+@item
+Default TCP port is @strong{17373}.
+@item
+@code{debug-api-version} is currently @strong{3} (Authenticate +
+@code{auth-required} in @code{GetStatus}).  The client soft-checks the
+version on attach and warns only; it does not refuse to connect on
+mismatch.
+@item
+Synchronous D-Bus calls use a @strong{5 s} timeout so a busy core cannot
+hang the CLI forever.
+@item
+When core @code{debug-auth-token} is empty, attach is anonymous.  When
+set, pass the same secret with @option{--auth-token}.
+@end itemize
+
+Unit tests drive the session and CLI against an in-process mock of
+@code{org.starter.Core.Debug}; no live @command{starter-core} is required
+for @code{make check}.
+
+@node Example Session
+@chapter Example Session
+
+This walkthrough uses the @command{starter-core} sample peers
+@command{time-example} (@code{ST:TimeExample}) and
+@command{beep-example} (@code{ST:Beep}) from the core package
+@file{examples/} tree.  Together with a tiny rules file they form the
+same ``alarm clock'' setup described in the starter-core manual.
+
+@section Plant under test
+
+@table @code
+@item time:hour
+@itemx time:minute
+@itemx time:second
+Inputs published by @command{time-example} (system clock).
+@item time:local
+Output on the time peer: @code{1} uses local time, @code{0} uses UTC.
+@item beep:status
+Output on the beep peer: @code{1} makes the host terminal bell.
+@end table
+
+Put this in your Core rules file (for example
+@file{/tmp/beep-time.conf}):
+
+@example
+beep:status @{
+    SET TRUE WHEN time:hour == 7 && time:minute == 0;
+    SET FALSE WHEN TRUE;
+@}
+@end example
+
+In three terminals (from a built starter-core tree):
+
+@example
+$ starter-core -R /tmp/beep-time.conf
+$ ./examples/time-example
+$ ./examples/beep-example
+@end example
+
+Confirm the debug port is listening (default
+@code{127.0.0.1:17373}), then attach:
+
+@example
+$ starter-debugger --core=127.0.0.1:17373
+@end example
+
+@section Monitoring
+
+Live D-Bus signals from the Core debug interface can be printed as they
+arrive.  Shadow tables used by @code{info io} / @code{info vars} always
+update; @command{monitor} only controls what is printed.
+
+@table @code
+@item monitor on
+@itemx monitor all
+Print every channel.
+@item monitor off
+Silence live printing (shadows keep updating).
+@item monitor CHANNEL
+@itemx monitor CHANNEL on|off
+Toggle one channel.  Names:
+@code{inputs}, @code{outputs}, @code{io} (both),
+@code{stats}, @code{vars}, @code{peers}, @code{stopped},
+@code{rules}, @code{triggers}, @code{engine} (rules+triggers).
+@end table
+
+Useful combinations for this plant:
+
+@itemize
+@item
+@code{monitor inputs} --- each tick of @code{time:second} /
+@code{time:minute} / @code{time:hour} as @code{InputChanged}.
+@item
+@code{monitor outputs} --- @code{OutputChanged} when
+@code{beep:status} or @code{time:local} changes.
+@item
+@code{monitor rules} --- @code{RuleTriggered} when Core applies a
+rule to an output (for example writing @code{beep:status}).
+@item
+@code{monitor stopped} --- @code{Stopped} lines from breakpoints and
+watchpoints (also enable this before using @code{break} /
+@code{watch}).
+@item
+@code{monitor peers} --- peer connect/disconnect noise while examples
+start or stop.
+@end itemize
+
+Example: watch the clock without drowning in other traffic:
+
+@example
+(starter) monitor off
+(starter) monitor inputs
+(starter) monitor stopped
+@end example
+
+Lines look like:
+
+@example
+[monitor 12:00:01.042] InputChanged time:second = 1
+[monitor 12:00:02.041] InputChanged time:second = 2
+@end example
+
+@section Breakpoint, watchpoint, and poke
+
+A @dfn{breakpoint} pauses Core @emph{before} rule apply for an
+identifier.  A @dfn{watchpoint} pauses when that identifier's value
+changes.  After @code{Stopped}, use @code{continue} to resume.
+
+Simulated session (clock already running; peers visible):
+
+@example
+(starter) status
+(starter) info peers
+(starter) info io time
+(starter) info io beep
+
+(starter) monitor stopped
+(starter) monitor rules
+(starter) monitor outputs
+
+(starter) watch time:second
+Watchpoint 1 on time:second
+(starter) break beep:status
+Breakpoint 2 on beep:status
+(starter) info watch
+(starter) info break
+@end example
+
+When the second ticks, Core stops and the debugger prints something
+like:
+
+@example
+[monitor ...] Stopped reason=watchpoint id=time:second \
+  value=17 handle=1
+(starter) continue
+Continuing.
+@end example
+
+Force the beep from the debugger (bypasses waiting for 07:00).  With
+the breakpoint on @code{beep:status}, the poke pauses before apply:
+
+@example
+(starter) set output beep:status = 1
+SetOutput beep:status = 1
+[monitor ...] Stopped reason=breakpoint id=beep:status \
+  value=1 handle=2
+(starter) info io beep
+(starter) continue
+Continuing.
+[monitor ...] OutputChanged beep:status = 1
+[monitor ...] RuleTriggered on beep:status => ...
+@end example
+
+The terminal running @command{beep-example} should start beeping.
+Turn it off again:
+
+@example
+(starter) set output beep:status = 0
+(starter) continue
+@end example
+
+Optional: switch the time peer to local wall-clock:
+
+@example
+(starter) set output time:local = 1
+(starter) continue
+@end example
+
+Clean up when finished:
+
+@example
+(starter) delete watch 1
+(starter) delete break 2
+(starter) monitor off
+(starter) quit
+@end example
+
+@section Script form
+
+The same flow is sketched in
+@file{examples/session.stdbg}.  Run it non-interactively once the
+plant is up:
+
+@example
+$ starter-debugger --core=127.0.0.1:17373 \
+    examples/session.stdbg
+@end example
+
+Or @code{source examples/session.stdbg} from the REPL.  Uncomment or
+edit lines to match how long you want to sit on each @code{Stopped}
+event; interactive use is usually clearer for @code{continue}.
+
+@node GNU Free Documentation License
+@appendix GNU Free Documentation License
+
+@include fdl.texi
+
+@node GNU General Public License
+@appendix GNU General Public License
+
+@include gpl.texi
+
+@bye

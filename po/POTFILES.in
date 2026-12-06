@@ -1,0 +1,6 @@
+# List of source files containing translatable strings.
+src/main.c
+src/builtins.c
+src/session.c
+src/cmd.y
+src/lex.l

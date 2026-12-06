@@ -1,0 +1,344 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR Christian Brunello
+# This file is distributed under the same license as the starter-debugger package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: starter-debugger 0.1.0\n"
+"Report-Msgid-Bugs-To: brncrs@gmail.com\n"
+"POT-Creation-Date: 2026-11-14 17:49+0100\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+#: src/main.c:271
+msgid "Core debug server address (default: "
+msgstr ""
+
+#: src/main.c:274
+msgid "Debug auth token (must match core debug-auth-token when set)"
+msgstr ""
+
+#: src/main.c:277
+msgid "Print version and exit"
+msgstr ""
+
+#: src/main.c:288
+msgid "[SCRIPT]"
+msgstr ""
+
+#: src/main.c:291
+msgid "STARTER debugger - attach to starter-core debug server"
+msgstr ""
+
+#: src/main.c:314
+#, c-format
+msgid "Usage: %s [--core=HOST:PORT] [--auth-token=TOKEN] [SCRIPT]\n"
+msgstr ""
+
+#: src/main.c:335
+#, c-format
+msgid "Connecting to %s:%u...\n"
+msgstr ""
+
+#: src/main.c:338
+#, c-format
+msgid "connect: %s\n"
+msgstr ""
+
+#: src/main.c:349
+#, c-format
+msgid "GetStatus: %s\n"
+msgstr ""
+
+#: src/builtins.c:43
+msgid "List of commands:"
+msgstr ""
+
+#: src/builtins.c:45
+msgid "show this help"
+msgstr ""
+
+#: src/builtins.c:46
+msgid "call GetStatus on the debug server"
+msgstr ""
+
+#: src/builtins.c:47
+msgid "list peers (ListPeers)"
+msgstr ""
+
+#: src/builtins.c:48
+msgid "list inputs/outputs (snapshot)"
+msgstr ""
+
+#: src/builtins.c:49
+msgid "shadowed variables"
+msgstr ""
+
+#: src/builtins.c:50
+msgid "list breakpoints"
+msgstr ""
+
+#: src/builtins.c:51
+msgid "list watchpoints"
+msgstr ""
+
+#: src/builtins.c:52
+msgid "live signals (all channels)"
+msgstr ""
+
+#: src/builtins.c:54
+msgid "enable or disable one live-signal channel"
+msgstr ""
+
+#: src/builtins.c:58
+msgid "breakpoint on identifier"
+msgstr ""
+
+#: src/builtins.c:59
+msgid "watchpoint on value change"
+msgstr ""
+
+#: src/builtins.c:60
+msgid "remove breakpoint"
+msgstr ""
+
+#: src/builtins.c:61
+msgid "remove watchpoint"
+msgstr ""
+
+#: src/builtins.c:62
+msgid "resume after Stopped"
+msgstr ""
+
+#: src/builtins.c:63
+msgid "SetInput poke"
+msgstr ""
+
+#: src/builtins.c:64
+msgid "SetOutput poke"
+msgstr ""
+
+#: src/builtins.c:65
+msgid "run commands from FILE"
+msgstr ""
+
+#: src/builtins.c:66
+msgid "leave the debugger"
+msgstr ""
+
+#: src/builtins.c:68
+msgid "Lines starting with # are comments."
+msgstr ""
+
+#: src/builtins.c:69
+msgid "Break: pause before engine_apply for ID."
+msgstr ""
+
+#: src/builtins.c:70
+msgid "Watch: pause when ID's value changes."
+msgstr ""
+
+#: src/builtins.c:90 src/builtins.c:111 src/builtins.c:124 src/builtins.c:144
+#: src/builtins.c:157 src/builtins.c:239 src/builtins.c:257 src/builtins.c:273
+#: src/builtins.c:289 src/builtins.c:305 src/builtins.c:322 src/builtins.c:339
+msgid "failed"
+msgstr ""
+
+#: src/builtins.c:96
+msgid "paused (live)"
+msgstr ""
+
+#: src/builtins.c:97
+msgid "true"
+msgstr ""
+
+#: src/builtins.c:97
+msgid "false"
+msgstr ""
+
+#: src/builtins.c:189
+msgid "monitor: use on|off|all or CHANNEL [on|off]"
+msgstr ""
+
+#: src/builtins.c:195
+#, c-format
+msgid "monitor: unknown channel '%s'\n"
+msgstr ""
+
+#: src/builtins.c:218
+msgid "monitor: use on or off after channel"
+msgstr ""
+
+#: src/builtins.c:243
+#, c-format
+msgid "Breakpoint %u on %s\n"
+msgstr ""
+
+#: src/builtins.c:261
+#, c-format
+msgid "Watchpoint %u on %s\n"
+msgstr ""
+
+#: src/builtins.c:277
+#, c-format
+msgid "Deleted breakpoint %u\n"
+msgstr ""
+
+#: src/builtins.c:293
+#, c-format
+msgid "Deleted watchpoint %u\n"
+msgstr ""
+
+#: src/builtins.c:309
+msgid "Continuing."
+msgstr ""
+
+#: src/builtins.c:373
+#, c-format
+msgid "source: nesting too deep (max %d)\n"
+msgstr ""
+
+#: src/builtins.c:381
+#, c-format
+msgid "source: cannot open '%s'\n"
+msgstr ""
+
+#: src/builtins.c:393
+#, c-format
+msgid "source: %s:%u: parse error\n"
+msgstr ""
+
+#: src/session.c:528
+#, c-format
+msgid "warning: GetStatus failed during attach: %s\n"
+msgstr ""
+
+#: src/session.c:529
+msgid "unknown"
+msgstr ""
+
+#: src/session.c:538
+#, c-format
+msgid "warning: core debug missing debug-api-version (client expects %u)\n"
+msgstr ""
+
+#: src/session.c:545
+#, c-format
+msgid "warning: debug-api-version %u != client %u\n"
+msgstr ""
+
+#: src/session.c:716
+msgid "Authenticate rejected by core debug server"
+msgstr ""
+
+#: src/session.c:749
+msgid "empty core address"
+msgstr ""
+
+#: src/session.c:757
+#, c-format
+msgid "expected HOST:PORT, got '%s'"
+msgstr ""
+
+#: src/session.c:765
+#, c-format
+msgid "invalid port in '%s'"
+msgstr ""
+
+#: src/session.c:774
+#, c-format
+msgid "empty host in '%s'"
+msgstr ""
+
+#: src/session.c:907
+msgid "not connected to core debug server"
+msgstr ""
+
+#: src/session.c:921
+#, c-format
+msgid "Connected to %s:%u\n"
+msgstr ""
+
+#: src/session.c:943 src/session.c:1006 src/session.c:1187
+msgid "not connected"
+msgstr ""
+
+#: src/session.c:951
+#, c-format
+msgid "Peers: %u\n"
+msgstr ""
+
+#: src/session.c:992
+#, c-format
+msgid "%s: (none)\n"
+msgstr ""
+
+#: src/session.c:994
+#, c-format
+msgid "%s: (no match for '%s')\n"
+msgstr ""
+
+#: src/session.c:1016
+msgid "Inputs"
+msgstr ""
+
+#: src/session.c:1017
+msgid "Outputs"
+msgstr ""
+
+#: src/session.c:1041
+msgid "Variables:"
+msgstr ""
+
+#: src/session.c:1048
+msgid "Variables: (none observed yet)"
+msgstr ""
+
+#: src/session.c:1050
+#, c-format
+msgid "Variables: (no match for '%s')\n"
+msgstr ""
+
+#: src/session.c:1215
+#, c-format
+msgid "%s failed for '%s'"
+msgstr ""
+
+#: src/session.c:1248
+#, c-format
+msgid "unknown handle %u"
+msgstr ""
+
+#: src/session.c:1286
+msgid "(none)"
+msgstr ""
+
+#: src/session.c:1307
+msgid "Breakpoints"
+msgstr ""
+
+#: src/session.c:1327
+msgid "Watchpoints"
+msgstr ""
+
+#: src/session.c:1395
+#, c-format
+msgid "%s '%s' failed"
+msgstr ""
+
+#: src/cmd.y:198
+#, c-format
+msgid "parse error: %s\n"
+msgstr ""
+
+#: src/lex.l:113
+#, c-format
+msgid "unexpected character: '%c'\n"
+msgstr ""

@@ -1,0 +1,23 @@
+STARTER Debugger — TODO
+
+Last updated: 2026-11-14
+
+## Packaging / GNU delivery
+
+- [x] Align configure/README/NEWS/ChangeLog with starter-core GNU packaging
+- [x] Texinfo manual with GPL + FDL appendices
+- [x] gettext po/ (UI/help only; command keywords stay English; it.po)
+- [ ] Optional man page (Info is primary)
+- [ ] More translations beyond Italian
+
+## Tests
+
+- [x] Mock org.starter.Core.Debug + CLI/session coverage
+- [x] Authenticate / auth-token path
+- [ ] Optional: source-file nesting / depth limit stress
+
+## Follow-ups (non-blocking)
+
+- [ ] Keep data/dbus/org.starter.Core.Debug.xml byte-identical with sibling
+      starter-core (make check-debug-xml-sync)
+- [ ] Richer info vars when core exposes a full variable snapshot API
